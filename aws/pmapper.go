@@ -520,16 +520,26 @@ func (m *PmapperModule) readPmapperData(accountID *string) error {
 		return err
 	}
 	defer nodesFile.Close()
-	nodesByteValue, _ := ioutil.ReadAll(nodesFile)
-	json.Unmarshal([]byte(nodesByteValue), &m.Nodes)
+	nodesByteValue, err := ioutil.ReadAll(nodesFile)
+	if err != nil {
+		return fmt.Errorf("reading nodes file: %w", err)
+	}
+	if err := json.Unmarshal(nodesByteValue, &m.Nodes); err != nil {
+		return fmt.Errorf("unmarshaling nodes: %w", err)
+	}
 
 	edgesFile, err := os.Open(e)
 	if err != nil {
 		return err
 	}
 	defer edgesFile.Close()
-	edgesByteValue, _ := ioutil.ReadAll(edgesFile)
-	json.Unmarshal([]byte(edgesByteValue), &m.Edges)
+	edgesByteValue, err := ioutil.ReadAll(edgesFile)
+	if err != nil {
+		return fmt.Errorf("reading edges file: %w", err)
+	}
+	if err := json.Unmarshal(edgesByteValue, &m.Edges); err != nil {
+		return fmt.Errorf("unmarshaling edges: %w", err)
+	}
 
 	return nil
 
